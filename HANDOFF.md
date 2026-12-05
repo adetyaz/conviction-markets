@@ -5,7 +5,7 @@ _Last updated: Sat 5 Dec 2026. Hackathon: Perps & Prediction Markets, deadline ~
 Prediction markets on public trading calls. Paste a post from X → AI extracts the call → a YES/NO market is created on Solana devnet → people bet test USDC → it settles on the real price → winners claim.
 
 **Where things are**
-- Repo: GitHub (private), cloned onto Ubuntu. Was built on Windows at `Documents\Projects\Work\conviction-markets`.
+- Repo: https://github.com/adetyaz/conviction-markets (private, branch `main`). Clone it on Ubuntu into your home folder. It was built on Windows at `Documents\Projects\Work\conviction-markets`.
 - Plan doc (idea, pitch, user stories, how we win): https://claude.ai/artifact/4p3rGo1uxN8V318zszUs2u
 - Setup steps: `README.md`
 
