@@ -10,7 +10,7 @@
 use anchor_lang::prelude::*;
 use anchor_spl::token::{self, Mint, Token, TokenAccount, TransferChecked};
 
-declare_id!("GLDo5CpSNuhvoGHC2ayzp6v8oFghj65CxHFmvTg6rSuF"); // placeholder: run `anchor keys sync` to use your own
+declare_id!("AQUfA9eKfSZuf8fZVJLt81AHche4BFbyxVMxhH6rQMAi"); // placeholder: run `anchor keys sync` to use your own
 
 pub const MAX_SYMBOL_LEN: usize = 16;
 pub const MAX_SOURCE_LEN: usize = 200;

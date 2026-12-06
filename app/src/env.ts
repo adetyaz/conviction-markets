@@ -13,7 +13,7 @@ export const variables = defineEnvVars({
 		description: 'Any OpenAI-compatible endpoint (Groq, Gemini, Ollama)'
 	},
 	LLM_MODEL: {
-		schema: (v) => v || 'llama-3.3-70b-versatile',
+		schema: (v) => v || 'openai/gpt-oss-120b',
 		description: 'Model name for the AI provider'
 	},
 	CG_API_KEY: { schema: optional, description: 'CoinGecko API key' },

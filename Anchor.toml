@@ -4,13 +4,15 @@
 resolution = true
 skip-lint = false
 
-[programs.localnet]
-conviction_markets = "GLDo5CpSNuhvoGHC2ayzp6v8oFghj65CxHFmvTg6rSuF"
-
 [programs.devnet]
-conviction_markets = "GLDo5CpSNuhvoGHC2ayzp6v8oFghj65CxHFmvTg6rSuF"
+conviction_markets = "AQUfA9eKfSZuf8fZVJLt81AHche4BFbyxVMxhH6rQMAi"
+
+[programs.localnet]
+conviction_markets = "AQUfA9eKfSZuf8fZVJLt81AHche4BFbyxVMxhH6rQMAi"
+
+[registry]
+url = "https://api.apr.dev"
 
 [provider]
-# Switch to your OrbitFlare devnet URL when deploying, e.g. cluster = "https://<your-orbitflare-devnet-url>"
 cluster = "localnet"
 wallet = "~/.config/solana/id.json"
