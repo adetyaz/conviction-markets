@@ -36,7 +36,7 @@
 	});
 </script>
 
-<svelte:head><title>@{data.handle} · Conviction Markets</title></svelte:head>
+<svelte:head><title>@{data.handle} · PutUp</title></svelte:head>
 
 <PageHero size="lg">
 	{#snippet kicker()}

@@ -1,6 +1,5 @@
 <script lang="ts">
 	import '../app.css';
-	import favicon from '#lib/assets/favicon.svg';
 	import { onMount } from 'svelte';
 	import { page } from '$app/state';
 	import WalletButton from '../lib/components/WalletButton.svelte';
@@ -25,9 +24,8 @@
 </script>
 
 <svelte:head>
-	<link rel="icon" href={favicon} />
-	<title>Conviction Markets</title>
-	<meta name="description" content="Bet on whether trading calls from X come true. Prediction markets on Solana devnet." />
+	<title>PutUp · Put your money where your mouth is</title>
+	<meta name="description" content="Put your money where your mouth is. Stake on trading calls from X, back them or fade them. Prediction markets on Solana devnet." />
 </svelte:head>
 
 <a class="skip btn btn-ink btn-sm" href="#main">Skip to content</a>
@@ -43,8 +41,8 @@
 <div class="frame">
 	<header class="site-header on-orange">
 		<div class="wrap bar">
-			<a href="/" class="logo">
-				<span class="display">Conviction</span>
+			<a href="/" class="logo" aria-label="PutUp home">
+				<img src="/brand/putup-lockup-horizontal-on-orange.svg" alt="PutUp" width="116" height="34" />
 				<span class="chip chip-ink devnet">Devnet</span>
 			</a>
 			<nav aria-label="Main">
@@ -163,9 +161,10 @@
 		gap: var(--s2);
 		text-decoration: none;
 	}
-	.logo .display {
-		font-size: 30px;
-		line-height: 1;
+	.logo img {
+		display: block;
+		height: 34px;
+		width: auto;
 	}
 	.devnet {
 		min-height: 22px;

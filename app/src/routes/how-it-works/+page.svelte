@@ -45,7 +45,7 @@
 	];
 </script>
 
-<svelte:head><title>How it works · Conviction Markets</title></svelte:head>
+<svelte:head><title>How it works · PutUp</title></svelte:head>
 
 <PageHero kicker="The rules, in plain words">
 	{#snippet title()}How it<br />works{/snippet}

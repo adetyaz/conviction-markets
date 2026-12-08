@@ -24,7 +24,7 @@
 	const detail = $derived(status >= 500 && page.error?.message && page.error.message !== 'Internal Error' ? page.error.message : undefined);
 </script>
 
-<svelte:head><title>{copy.title} · Conviction Markets</title></svelte:head>
+<svelte:head><title>{copy.title} · PutUp</title></svelte:head>
 
 <ErrorState code={String(status)} title={copy.title} {detail}>
 	<p>{copy.body}</p>

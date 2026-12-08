@@ -28,7 +28,7 @@
 	onMount(load);
 </script>
 
-<svelte:head><title>Callers · Conviction Markets</title></svelte:head>
+<svelte:head><title>Callers · PutUp</title></svelte:head>
 
 <PageHero kicker="Who's actually right">
 	{#snippet title()}Caller<br />scoreboard{/snippet}
