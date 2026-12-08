@@ -17,7 +17,7 @@
 	} from '../../../lib/program';
 	import { claimPayout, placeBet, settleMarket } from '../../../lib/actions';
 	import { friendlyError } from '../../../lib/errors';
-	import { amount, callerHandle, condition, countdown, dateTime, marketStatus, usd } from '../../../lib/format';
+	import { amount, callerHandle, condition, countdown, dateTime, marketStatus, shortAddress, shortDate, STATUS_LABEL, usd } from '../../../lib/format';
 	import { clock } from '../../../lib/clock.svelte';
 	import PageHero from '../../../lib/components/PageHero.svelte';
 	import OddsBar from '../../../lib/components/OddsBar.svelte';
@@ -39,9 +39,20 @@
 	let stake = $state(10);
 	let busy = $state<null | 'bet' | 'claim' | 'settle' | 'faucet'>(null);
 	let actionError = $state('');
-	let success = $state<{ text: string; sig?: string } | null>(
-		page.url.searchParams.has('created') ? { text: 'Market created. Share this page so people can bet on it.' } : null
+	const created = page.url.searchParams.get('created');
+	let success = $state<{ text: string; sig?: string; share?: boolean } | null>(
+		created
+			? {
+					text:
+						created === 'fade'
+							? 'Market open with your stake against the call. Share it so others can join the fade, or back the caller.'
+							: 'Your call is live with your stake behind it. Share it so people can back you or fade you.',
+					share: true
+				}
+			: null
 	);
+	/** The opener's stake: Back (YES) means they made the call, Fade (NO) means they bet against it. */
+	let opener = $state<{ side: Side; amount: number } | null>(null);
 	let copied = $state(false);
 
 	const status = $derived(market ? marketStatus(market, clock.now) : 'open');
@@ -99,6 +110,40 @@
 		}
 	}
 
+	async function loadOpener() {
+		if (!PROGRAM_ID || !market) return;
+		try {
+			const p = await fetchPosition(connection(), PROGRAM_ID, address, market.creator);
+			if (!p) return;
+			const y = fromUsdcUnits(p.yesAmount);
+			const n = fromUsdcUnits(p.noAmount);
+			opener = y >= n ? (y ? { side: 'yes', amount: y } : null) : { side: 'no', amount: n };
+		} catch {
+			// Not shown if it can't load.
+		}
+	}
+	$effect(() => {
+		if (loadState === 'ready' && market && !opener) loadOpener();
+	});
+
+	const sideName = (s: Side) => (s === 'yes' ? 'Back' : 'Fade');
+	const who = $derived(handle ? `@${handle}` : 'the caller');
+
+	/** Share text depends on whether you opened it, and on which side. */
+	const shareUrl = $derived.by(() => {
+		if (!market) return '';
+		const call = `${market.assetSymbol} ${market.direction === 'up' ? '▲' : '▼'} ${usd(fromPriceUnits(market.thresholdPrice))} by ${shortDate(market.expiryTs)}`;
+		const mineOpened = wallet.publicKey && market.creator.equals(wallet.publicKey) && opener;
+		let text: string;
+		if (mineOpened && opener!.side === 'yes')
+			text = `I'm staking ${amount(opener!.amount)} tUSDC on my call: ${call}. Back me or fade me 👇`;
+		else if (mineOpened)
+			text = `I'm fading ${handle ? `@${handle}'s` : 'this'} call (${call}) with ${amount(opener!.amount)} tUSDC. Back them or join the fade 👇`;
+		else text = `${handle ? `@${handle}'s` : 'This'} call: ${call}. ${amount(total)} tUSDC on it so far. Back it or fade it 👇`;
+		const link = page.url.origin + page.url.pathname;
+		return `https://x.com/intent/post?text=${encodeURIComponent(text)}&url=${encodeURIComponent(link)}`;
+	});
+
 	async function loadPosition() {
 		if (!PROGRAM_ID || !wallet.publicKey) return (position = null);
 		try {
@@ -141,7 +186,7 @@
 	}
 
 	const bet = () =>
-		run('bet', () => placeBet(market!, side, stakeNum), `Bet placed: ${amount(stakeNum)} tUSDC on ${side.toUpperCase()}.`);
+		run('bet', () => placeBet(market!, side, stakeNum), `Bet placed: ${amount(stakeNum)} tUSDC to ${sideName(side).toLowerCase()} the call.`);
 	const claim = () => run('claim', () => claimPayout(market!), `Claimed ${amount(payout)} tUSDC.`);
 	const settle = () => run('settle', () => settleMarket(market!), 'Market settled.');
 	const faucet = () => run('faucet', async () => void (await wallet.faucet()), 'Added 100 test USDC to your wallet.');
@@ -154,7 +199,18 @@
 </script>
 
 <svelte:head>
-	<title>{market ? `${market.assetSymbol} ${condition(market)}` : 'Market'} · Conviction Markets</title>
+	<title>{market ? `${market.assetSymbol} ${condition(market)}` : 'Market'} · PutUp</title>
+	{#if data.og}
+		<meta property="og:title" content={data.og.title} />
+		<meta property="og:description" content={data.og.description} />
+		<meta property="og:image" content="{page.url.origin}/markets/{data.address}/og.png" />
+		<meta property="og:image:width" content="1200" />
+		<meta property="og:image:height" content="630" />
+		<meta name="twitter:card" content="summary_large_image" />
+		<meta name="twitter:title" content={data.og.title} />
+		<meta name="twitter:description" content={data.og.description} />
+		<meta name="twitter:image" content="{page.url.origin}/markets/{data.address}/og.png" />
+	{/if}
 </svelte:head>
 
 {#if loadState === 'missing'}
@@ -193,13 +249,23 @@
 				{#if handle}
 					<a class="meta-link" href="/callers/{handle}">Called by @{handle}</a>
 				{/if}
-				{#if market.sourceUrl}
+				<a class="meta-link" href={shareUrl} target="_blank" rel="noreferrer"><Icon name="arrow-up-right" size={16} /> Share to X</a>
+				{#if /\/status\/\d+/.test(market.sourceUrl)}
 					<a class="meta-link" href={market.sourceUrl} target="_blank" rel="noreferrer">Original post <Icon name="arrow-up-right" size={16} /></a>
 				{/if}
 				<button class="meta-link as-button" onclick={copyLink}>
 					<Icon name={copied ? 'check' : 'copy'} size={16} /> {copied ? 'Link copied' : 'Copy link'}
 				</button>
 			</div>
+		{/if}
+		{#if market && opener}
+			<p class="opener">
+				{#if opener.side === 'yes'}
+					<strong>{handle ? `@${handle}` : shortAddress(market.creator.toBase58())} staked {amount(opener.amount)} tUSDC</strong> on this call.
+				{:else}
+					<strong>Opened by a fader</strong> ({shortAddress(market.creator.toBase58())}) with {amount(opener.amount)} tUSDC against {who}.
+				{/if}
+			</p>
 		{/if}
 	</PageHero>
 
@@ -209,6 +275,12 @@
 				<Notice tone="success">
 					{success.text}
 					{#if success.sig}<a href={explorerTx(success.sig)} target="_blank" rel="noreferrer">View transaction</a>{/if}
+					{#snippet actions()}
+						{#if success?.share}
+							<a class="btn btn-ink btn-sm" href={shareUrl} target="_blank" rel="noreferrer">Share to X <Icon name="arrow-up-right" size={16} /></a>
+							<button class="btn btn-outline btn-sm" onclick={copyLink}><Icon name={copied ? 'check' : 'copy'} size={16} /> {copied ? 'Link copied' : 'Copy link'}</button>
+						{/if}
+					{/snippet}
 				</Notice>
 			</div>
 		{/if}
@@ -225,12 +297,12 @@
 				{#if market}
 					<div class="sides">
 						<div class="side-tile yes-tile">
-							<p class="label">YES</p>
+							<p class="label">Back</p>
 							<p class="display big num">{Math.round(odds * 100)}<small>%</small></p>
 							<p class="sub num">{amount(yesPool)} tUSDC</p>
 						</div>
 						<div class="side-tile no-tile">
-							<p class="label">NO</p>
+							<p class="label">Fade</p>
 							<p class="display big num">{100 - Math.round(odds * 100)}<small>%</small></p>
 							<p class="sub num">{amount(noPool)} tUSDC</p>
 						</div>
@@ -247,7 +319,7 @@
 				<section class="card details" aria-labelledby="details-title">
 					<h2 id="details-title" class="label">Market details</h2>
 					<dl>
-						<div><dt>Resolves YES if</dt><dd>{market.assetSymbol} is {condition(market)}</dd></div>
+						<div><dt>The call is right if</dt><dd>{market.assetSymbol} is {condition(market)} at the close</dd></div>
 						<div><dt>Closes</dt><dd>{dateTime(market.expiryTs)}</dd></div>
 						<div><dt>Created</dt><dd>{dateTime(market.createdTs)}</dd></div>
 						<div><dt>Price source</dt><dd>CoinGecko price nearest the close, signed by the admin key. <a class="link" href="/how-it-works#settlement">How settlement works</a></dd></div>
@@ -276,12 +348,14 @@
 							<legend class="field-label">Your side</legend>
 							<label class="pick-opt yes" class:on={side === 'yes'}>
 								<input type="radio" name="side" value="yes" bind:group={side} />
-								<span class="pick-name">YES</span>
+								<span class="pick-name">Back</span>
+								<span class="pick-sub">The call comes true</span>
 								<span class="pick-x num">pays {multiplier('yes').toFixed(2)}×</span>
 							</label>
 							<label class="pick-opt no" class:on={side === 'no'}>
 								<input type="radio" name="side" value="no" bind:group={side} />
-								<span class="pick-name">NO</span>
+								<span class="pick-name">Fade</span>
+								<span class="pick-sub">The call is wrong</span>
 								<span class="pick-x num">pays {multiplier('no').toFixed(2)}×</span>
 							</label>
 						</fieldset>
@@ -312,6 +386,7 @@
 							</div>
 							<p id="stake-hint" class="hint num" class:warn={shortfall}>
 								{#if !wallet.account}Connect a wallet to bet. Test USDC is free.
+								{:else if wallet.usdc === null}Checking your balance…
 								{:else if shortfall}You have {amount(balance)} tUSDC. Lower the amount or get 100 more.
 								{:else}Balance: {amount(balance)} tUSDC{/if}
 							</p>
@@ -319,7 +394,7 @@
 
 						{#if stakeNum > 0}
 							<p class="estimate">
-								If {side.toUpperCase()} wins, you get about
+								If you’re right, you get about
 								<strong class="num">{amount(stakeNum * multiplier(side))} tUSDC</strong>.
 								<span class="hint">The final payout moves with later bets.</span>
 							</p>
@@ -335,9 +410,9 @@
 							</button>
 						{:else}
 							<button class="btn btn-block {side === 'yes' ? 'btn-yes' : 'btn-no'}" onclick={bet} disabled={!!busy || !(stakeNum > 0)}>
-								{busy === 'bet' ? 'Confirm in your wallet…' : `Bet ${amount(stakeNum)} tUSDC on ${side.toUpperCase()}`}
+								{busy === 'bet' ? 'Confirm in your wallet…' : `${sideName(side)} with ${amount(stakeNum)} tUSDC`}
 							</button>
-							{#if balance < 1}
+							{#if wallet.usdc !== null && balance < 1}
 								<button class="btn btn-outline btn-sm btn-block" onclick={faucet} disabled={!!busy}>
 									{busy === 'faucet' ? 'Sending…' : 'Get 100 test USDC'}
 								</button>
@@ -359,13 +434,13 @@
 					<section class="card result {status}" aria-labelledby="result-title">
 						<p class="label">Result</p>
 						<h2 id="result-title" class="display result-title">
-							{status === 'yes' ? 'YES won' : status === 'no' ? 'NO won' : 'Refunded'}
+							{STATUS_LABEL[status]}
 						</h2>
 						<p>
 							{#if status === 'void'}
 								Nobody bet on the winning side, so every bet was refunded.
 							{:else}
-								{market.assetSymbol} settled at <strong class="num">{usd(finalPrice)}</strong>, {finalPrice >= fromPriceUnits(market.thresholdPrice) ? 'at or above' : 'below'} the {usd(fromPriceUnits(market.thresholdPrice))} target.
+								{market.assetSymbol} settled at <strong class="num">{usd(finalPrice)}</strong>, {status === 'yes' ? (market.direction === 'up' ? 'at or above' : 'at or below') : market.direction === 'up' ? 'below' : 'above'} the {usd(fromPriceUnits(market.thresholdPrice))} target. {status === 'yes' ? 'Backers' : 'Faders'} split the pool.
 							{/if}
 						</p>
 					</section>
@@ -375,13 +450,13 @@
 					<section class="card position" aria-labelledby="pos-title">
 						<h2 id="pos-title" class="label">Your position</h2>
 						<div class="pos-row num">
-							<span class="chip chip-yes">YES {amount(mine.yes)}</span>
-							<span class="chip chip-no">NO {amount(mine.no)}</span>
+							<span class="chip chip-yes">Back {amount(mine.yes)}</span>
+							<span class="chip chip-no">Fade {amount(mine.no)}</span>
 						</div>
 						{#if market.outcome === 'unresolved'}
 							<p class="hint num">
-								{#if mine.yes}If YES wins: about {amount(mine.ifYes)} tUSDC.{/if}
-								{#if mine.no}If NO wins: about {amount(mine.ifNo)} tUSDC.{/if}
+								{#if mine.yes}If the call is right: about {amount(mine.ifYes)} tUSDC.{/if}
+								{#if mine.no}If the call is wrong: about {amount(mine.ifNo)} tUSDC.{/if}
 							</p>
 						{:else if position?.claimed}
 							<p class="claimed"><Icon name="check" size={18} /> Claimed. The tUSDC is in your wallet.</p>
@@ -406,6 +481,14 @@
 {/if}
 
 <style>
+	.opener {
+		margin-top: var(--s4);
+		font-size: 17px;
+	}
+	.pick-sub {
+		font-size: 13px;
+		opacity: 0.8;
+	}
 	.crumb {
 		text-decoration: underline;
 		text-underline-offset: 3px;

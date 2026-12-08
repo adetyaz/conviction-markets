@@ -1,6 +1,5 @@
 <script lang="ts">
 	import '../app.css';
-	import favicon from '#lib/assets/favicon.svg';
 	import { onMount } from 'svelte';
 	import { page } from '$app/state';
 	import WalletButton from '../lib/components/WalletButton.svelte';
@@ -14,7 +13,7 @@
 	onMount(() => wallet.init());
 
 	const NAV = [
-		{ href: '/', label: 'New market' },
+		{ href: '/', label: 'Make a call' },
 		{ href: '/markets', label: 'Markets' },
 		{ href: '/callers', label: 'Callers' },
 		{ href: '/portfolio', label: 'My bets' },
@@ -25,9 +24,18 @@
 </script>
 
 <svelte:head>
-	<link rel="icon" href={favicon} />
-	<title>Conviction Markets</title>
-	<meta name="description" content="Bet on whether trading calls from X come true. Prediction markets on Solana devnet." />
+	<title>PutUp · Put your money where your mouth is</title>
+	<meta name="description" content="Stake on your call. Back it or fade it. Prediction markets on Solana devnet." />
+	{#if !page.data.og}
+		<meta property="og:site_name" content="PutUp" />
+		<meta property="og:title" content="PutUp: put your money where your mouth is" />
+		<meta property="og:description" content="Stake on your call. Back it or fade it. On Solana." />
+		<meta property="og:image" content="{page.url.origin}/brand/og-image.png" />
+		<meta property="og:image:width" content="1200" />
+		<meta property="og:image:height" content="630" />
+		<meta name="twitter:card" content="summary_large_image" />
+		<meta name="twitter:image" content="{page.url.origin}/brand/og-image.png" />
+	{/if}
 </svelte:head>
 
 <a class="skip btn btn-ink btn-sm" href="#main">Skip to content</a>
@@ -43,8 +51,9 @@
 <div class="frame">
 	<header class="site-header on-orange">
 		<div class="wrap bar">
-			<a href="/" class="logo">
-				<span class="display">Conviction</span>
+			<a href="/" class="logo" aria-label="PutUp home">
+				<img class="lockup" src="/brand/putup-lockup-horizontal-on-orange.svg" alt="PutUp" width="123" height="36" />
+				<img class="mark" src="/brand/putup-mark-cream.svg" alt="PutUp" width="26" height="32" />
 				<span class="chip chip-ink devnet">Devnet</span>
 			</a>
 			<nav aria-label="Main">
@@ -163,9 +172,24 @@
 		gap: var(--s2);
 		text-decoration: none;
 	}
-	.logo .display {
-		font-size: 30px;
-		line-height: 1;
+	.logo img {
+		display: block;
+		width: auto;
+	}
+	.logo .lockup {
+		height: 36px;
+	}
+	.logo .mark {
+		display: none;
+		height: 32px;
+	}
+	@media (max-width: 379px) {
+		.logo .lockup {
+			display: none;
+		}
+		.logo .mark {
+			display: block;
+		}
 	}
 	.devnet {
 		min-height: 22px;

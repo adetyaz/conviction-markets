@@ -1,8 +1,10 @@
 import { json, error } from '@sveltejs/kit';
-import { PublicKey, Transaction, sendAndConfirmTransaction } from '@solana/web3.js';
+import { PublicKey, Transaction } from '@solana/web3.js';
 import { admin } from '../../../lib/server/admin';
+import { sendAndConfirm } from '../../../lib/send';
 import { getPriceAtUsd, SUPPORTED } from '../../../lib/server/markets';
-import { connection, PROGRAM_ID } from '../../../lib/solana';
+import { PROGRAM_ID } from '../../../lib/solana';
+import { serverConnection } from '../../../lib/server/rpc';
 import { fetchMarket, resolveIx, toPriceUnits } from '../../../lib/program';
 import type { RequestHandler } from './$types';
 
@@ -21,7 +23,7 @@ export const POST: RequestHandler = async ({ request }) => {
 	}
 	if (!PROGRAM_ID) error(500, 'PUBLIC_PROGRAM_ID is not set');
 
-	const m = await fetchMarket(connection(), marketKey);
+	const m = await fetchMarket(serverConnection(), marketKey);
 	if (!m) error(404, 'Market not found');
 	if (m.outcome !== 'unresolved') error(409, 'Market is already settled');
 	if (Date.now() / 1000 < Number(m.expiryTs)) error(409, 'Market has not expired yet');
@@ -41,7 +43,12 @@ export const POST: RequestHandler = async ({ request }) => {
 				void: false
 			})
 		);
-		const signature = await sendAndConfirmTransaction(connection(), tx, [kp]);
+		const conn = serverConnection();
+		const { blockhash, lastValidBlockHeight } = await conn.getLatestBlockhash('confirmed');
+		tx.recentBlockhash = blockhash;
+		tx.feePayer = kp.publicKey;
+		tx.sign(kp);
+		const signature = await sendAndConfirm(conn, tx.serialize(), lastValidBlockHeight);
 		return json({ signature, price });
 	} catch (e) {
 		error(502, `Settlement failed: ${(e as Error).message}`);

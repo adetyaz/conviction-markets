@@ -90,7 +90,7 @@ Shared pieces:
    ```bash
    cd app && npm install && cp .env.example .env
    ```
-   Fill in `LLM_API_KEY` (console.groq.com), `PUBLIC_RPC_URL` (OrbitFlare devnet) and `PUBLIC_PROGRAM_ID` (from the deploy).
+   Fill in `LLM_API_KEY` (console.groq.com), `RPC_URL` (OrbitFlare devnet, server only) and `PUBLIC_PROGRAM_ID` (from the deploy).
 4. **Run setup, then the app:**
    ```bash
    npm run setup
@@ -170,7 +170,7 @@ app/scripts/setup-devnet.ts                   One-time devnet setup (npm run set
 |---|---|---|
 | `LLM_API_KEY` | You | Groq free key |
 | `LLM_BASE_URL`, `LLM_MODEL` | Default | Groq + `openai/gpt-oss-120b`. Check model still exists at console.groq.com/docs/models |
-| `PUBLIC_RPC_URL` | You | OrbitFlare devnet URL |
+| `RPC_URL` | You | OrbitFlare devnet URL (server only; the browser goes through `/api/rpc`) |
 | `PUBLIC_PROGRAM_ID` | You | From `anchor deploy` |
 | `PUBLIC_USDC_MINT`, `PUBLIC_RESOLVER`, `ADMIN_SECRET_KEY` | `npm run setup` | Never commit `ADMIN_SECRET_KEY` |
 | `CG_API_KEY`, `CG_PRO` | You (optional) | Works without a key at low volume |

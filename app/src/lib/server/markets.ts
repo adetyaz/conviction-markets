@@ -1,3 +1,4 @@
+import { fetchRetry } from './net';
 import { CG_API_KEY, CG_PRO } from '$app/env/private';
 import type { Call, MarketParams } from '../schema';
 
@@ -17,7 +18,12 @@ const DAY = 86_400;
 async function coingecko<T>(path: string): Promise<T> {
 	const base = CG_PRO ? 'https://pro-api.coingecko.com/api/v3' : 'https://api.coingecko.com/api/v3';
 	const header = CG_PRO ? 'x-cg-pro-api-key' : 'x-cg-demo-api-key';
-	const res = await fetch(`${base}${path}`, { headers: CG_API_KEY ? { [header]: CG_API_KEY } : {} });
+	const res = await fetchRetry(`${base}${path}`, {
+		headers: CG_API_KEY ? { [header]: CG_API_KEY } : {},
+		timeoutMs: 15_000
+	}).catch(() => {
+		throw new Error('Unable to reach CoinGecko for the current price. Try again in a few seconds.');
+	});
 	if (res.status === 429) throw new Error('CoinGecko rate limit hit. Wait a minute and try again.');
 	if (!res.ok) throw new Error(`CoinGecko ${res.status}`);
 	return res.json() as Promise<T>;
@@ -108,4 +114,18 @@ export async function toMarketParams(
 		},
 		reason: null
 	};
+}
+
+let spotCache: { at: number; prices: Record<string, number> } | null = null;
+
+/** Live USD price of every supported asset in one CoinGecko call, cached for 30 s. */
+export async function getAllSpotsUsd(): Promise<Record<string, number>> {
+	if (spotCache && Date.now() - spotCache.at < 30_000) return spotCache.prices;
+	const ids = Object.values(SUPPORTED).map((a) => a.coingeckoId).join(',');
+	const data = await coingecko<Record<string, { usd: number }>>(`/simple/price?ids=${ids}&vs_currencies=usd`);
+	const prices = Object.fromEntries(
+		Object.entries(SUPPORTED).map(([sym, a]) => [sym, data[a.coingeckoId]?.usd]).filter(([, p]) => p != null)
+	);
+	spotCache = { at: Date.now(), prices };
+	return prices;
 }

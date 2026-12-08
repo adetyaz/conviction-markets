@@ -1,12 +1,14 @@
 import { json, error } from '@sveltejs/kit';
-import { PublicKey, Transaction, sendAndConfirmTransaction } from '@solana/web3.js';
+import { PublicKey, Transaction } from '@solana/web3.js';
 import {
 	createAssociatedTokenAccountIdempotentInstruction,
 	createMintToInstruction,
 	getAssociatedTokenAddressSync
 } from '@solana/spl-token';
 import { admin } from '../../../lib/server/admin';
-import { connection, USDC_MINT } from '../../../lib/solana';
+import { sendAndConfirm } from '../../../lib/send';
+import { USDC_MINT } from '../../../lib/solana';
+import { serverConnection } from '../../../lib/server/rpc';
 import { toUsdcUnits } from '../../../lib/program';
 import type { RequestHandler } from './$types';
 
@@ -35,7 +37,12 @@ export const POST: RequestHandler = async ({ request }) => {
 			createAssociatedTokenAccountIdempotentInstruction(kp.publicKey, ata, ownerKey, USDC_MINT),
 			createMintToInstruction(USDC_MINT, ata, kp.publicKey, toUsdcUnits(AMOUNT))
 		);
-		const signature = await sendAndConfirmTransaction(connection(), tx, [kp]);
+		const conn = serverConnection();
+		const { blockhash, lastValidBlockHeight } = await conn.getLatestBlockhash('confirmed');
+		tx.recentBlockhash = blockhash;
+		tx.feePayer = kp.publicKey;
+		tx.sign(kp);
+		const signature = await sendAndConfirm(conn, tx.serialize(), lastValidBlockHeight);
 		lastDrip.set(owner, Date.now());
 		return json({ signature, amount: AMOUNT });
 	} catch (e) {

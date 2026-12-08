@@ -8,6 +8,7 @@ import { PublicKey, Transaction } from '@solana/web3.js';
 import { getAssociatedTokenAddressSync } from '@solana/spl-token';
 import { connection, USDC_MINT } from './solana';
 import { fromUsdcUnits } from './program';
+import { sendAndConfirm } from './send';
 
 const CHAIN = 'solana:devnet';
 const REMEMBER_KEY = 'cm:wallet';
@@ -129,9 +130,7 @@ class WalletState {
 		const [{ signedTransaction }] = await (
 			this.wallet.features['solana:signTransaction'] as SignTxFeature
 		).signTransaction({ account: this.account, transaction: unsigned, chain: CHAIN });
-		const sig = await conn.sendRawTransaction(signedTransaction);
-		const res = await conn.confirmTransaction({ signature: sig, blockhash, lastValidBlockHeight }, 'confirmed');
-		if (res.value.err) throw new Error(`Transaction failed: ${JSON.stringify(res.value.err)}`);
+		const sig = await sendAndConfirm(conn, signedTransaction, lastValidBlockHeight);
 		await this.refreshBalance();
 		return sig;
 	}

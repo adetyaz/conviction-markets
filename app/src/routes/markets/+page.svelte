@@ -5,7 +5,7 @@
 	import { connection, PROGRAM_ID } from '../../lib/solana';
 	import { fetchMarkets, type MarketAccount } from '../../lib/program';
 	import { friendlyError } from '../../lib/errors';
-	import { amount, marketStatus, pool, type MarketStatus } from '../../lib/format';
+	import { hideTestMarkets, amount, marketStatus, pool, type MarketStatus } from '../../lib/format';
 	import { clock } from '../../lib/clock.svelte';
 	import PageHero from '../../lib/components/PageHero.svelte';
 	import MarketCard from '../../lib/components/MarketCard.svelte';
@@ -28,7 +28,7 @@
 			return;
 		}
 		try {
-			markets = await fetchMarkets(connection(), PROGRAM_ID);
+			markets = hideTestMarkets(await fetchMarkets(connection(), PROGRAM_ID));
 		} catch (e) {
 			errorMsg = friendlyError(e);
 		}
@@ -86,7 +86,7 @@
 	}
 </script>
 
-<svelte:head><title>All markets · Conviction Markets</title></svelte:head>
+<svelte:head><title>All markets · PutUp</title></svelte:head>
 
 <PageHero kicker="Every call, on-chain">
 	{#snippet title()}All<br />markets{/snippet}
@@ -170,8 +170,8 @@
 		{:else if markets.length === 0}
 			<div class="empty card">
 				<p class="display display-sm">No markets yet</p>
-				<p class="muted">Paste a trading call from X and create the first one. It takes one wallet signature.</p>
-				<a class="btn btn-ink" href="/#paste">Paste a call <Icon name="arrow-right" size={18} /></a>
+				<p class="muted">Make a call or fade one, and stake on it. It takes one wallet signature.</p>
+				<a class="btn btn-ink" href="/#start">Make a call <Icon name="arrow-right" size={18} /></a>
 			</div>
 		{:else if shown.length === 0}
 			<div class="empty card">

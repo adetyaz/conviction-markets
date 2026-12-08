@@ -338,6 +338,14 @@ export async function fetchPositionsByUser(connection: Connection, programId: Pu
 	return accounts.map((a) => decodePosition(a.account.data));
 }
 
+/** Every position in the program, in one RPC call. */
+export async function fetchAllPositions(connection: Connection, programId: PublicKey) {
+	const accounts = await connection.getProgramAccounts(programId, {
+		filters: [{ memcmp: { offset: 0, bytes: bs58.encode(Uint8Array.from(DISC.position)) } }]
+	});
+	return accounts.map((a) => decodePosition(a.account.data));
+}
+
 /** Several markets in one RPC call (100 max per call). Missing accounts are dropped. */
 export async function fetchMarketsByAddress(connection: Connection, addresses: PublicKey[]) {
 	const out: MarketAccount[] = [];

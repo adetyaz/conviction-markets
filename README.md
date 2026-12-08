@@ -71,7 +71,7 @@ cp .env.example .env
 
 In `.env`, set:
 - `LLM_API_KEY`: free key from https://console.groq.com
-- `PUBLIC_RPC_URL`: your OrbitFlare devnet URL
+- `RPC_URL`: your OrbitFlare devnet URL (server only; the browser goes through `/api/rpc`)
 - `PUBLIC_PROGRAM_ID`: from step 1
 
 Then:

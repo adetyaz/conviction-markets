@@ -38,7 +38,7 @@ export function friendlyError(e: unknown): string {
 		return 'Not enough test USDC in your wallet. Get 100 more from the faucet, then try again.';
 	if (s.includes('block height exceeded') || s.includes('blockhash not found'))
 		return 'The transaction expired before it confirmed. Try again.';
-	if (s.includes('failed to fetch') || s.includes('networkerror') || s.includes('fetch failed') || s.includes('econnrefused'))
+	if (s.includes('failed to fetch') || s.includes('networkerror') || s.includes('fetch failed') || s.includes('econnrefused') || s.includes('unable to reach solana devnet rpc'))
 		return 'Unable to reach Solana devnet. Check your connection and try again.';
 	if (s.includes('429') || s.includes('too many requests'))
 		return 'The RPC is rate-limiting requests. Wait a few seconds and try again.';

@@ -21,10 +21,9 @@ export const variables = defineEnvVars({
 		schema: (v) => v === 'true',
 		description: 'true for a paid/Analyst CoinGecko key, false for a demo key'
 	},
-	PUBLIC_RPC_URL: {
-		public: true,
-		schema: optional,
-		description: 'Solana devnet RPC URL (OrbitFlare)'
+	RPC_URL: {
+		schema: (v) => v || 'https://api.devnet.solana.com',
+		description: 'Solana devnet RPC URL with API key (OrbitFlare). Server only: the browser goes through /api/rpc'
 	},
 	PUBLIC_PROGRAM_ID: {
 		public: true,

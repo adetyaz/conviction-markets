@@ -1,3 +1,4 @@
+import { fetchRetry } from './net';
 import { LLM_API_KEY, LLM_BASE_URL, LLM_MODEL } from '$app/env/private';
 import { ExtractionSchema, type Extraction } from '../schema';
 
@@ -31,6 +32,7 @@ Do NOT count:
 Rules:
 - Fill target_price, target_pct, timeframe_days ONLY if the author states them. Never guess. Otherwise null.
 - Relative times ("by end of month", "this week") -> days from the post date.
+- A year as the deadline ("2026 prediction", "in 2026", "by end of 2026") -> days from the post date to December 31 of that year.
 - confidence: high = explicit position or target; medium = clear opinion; low = hedged ("could", "might").
 - asset_symbol: uppercase ticker without $.
 - quote: copied exactly from the post.
@@ -44,7 +46,7 @@ export async function extractCalls(postText: string, postDateIso?: string): Prom
 		throw new Error('LLM_API_KEY is not set. Get a free key at console.groq.com and add it to .env');
 	}
 
-	const res = await fetch(`${BASE_URL}/chat/completions`, {
+	const res = await fetchRetry(`${BASE_URL}/chat/completions`, {
 		method: 'POST',
 		headers: {
 			'Content-Type': 'application/json',
@@ -61,7 +63,10 @@ export async function extractCalls(postText: string, postDateIso?: string): Prom
 					content: `Post date: ${postDateIso ?? new Date().toISOString()}\n\nPost:\n"""\n${postText}\n"""`
 				}
 			]
-		})
+		}),
+		timeoutMs: 30_000
+	}).catch(() => {
+		throw new Error('Unable to reach the AI service. Try again in a few seconds.');
 	});
 
 	if (res.status === 429) throw new Error('AI rate limit hit (free tier). Wait a minute and try again.');

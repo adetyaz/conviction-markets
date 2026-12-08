@@ -5,29 +5,29 @@
 	const STEPS = [
 		{
 			id: 'paste',
-			title: 'Paste a call',
-			body: 'Copy the text of a post from X that calls a price move, like “SOL to $300 by March”. Add the post’s link if you have it: that’s how a call counts toward the caller’s scoreboard.'
+			title: 'Make or fade a call',
+			body: 'Make your own call: pick a coin, up or down, a target price and a close date. Or fade someone else’s: paste their post from X, and an AI model pulls out the coin, direction, target and deadline. When a post leaves out a target or deadline, we fill one in and say which.'
 		},
 		{
 			id: 'create',
-			title: 'Create the market',
-			body: 'An AI model reads the post and pulls out each call: the coin, the direction, the target and the deadline. When the post leaves out a target or deadline, we fill one in and say which. You sign one transaction and the market goes live on Solana devnet.'
+			title: 'Stake on it',
+			body: 'Opening a market costs a stake. Make a call and your stake backs it; fade a call and your stake goes against it. One wallet signature opens the market on Solana devnet with your money already in it.'
 		},
 		{
 			id: 'bet',
-			title: 'Bet YES or NO',
-			body: 'Pick YES if you think the call comes true and NO if you think it won’t. You can back both sides. The odds are each side’s share of the pool, so they move with every bet.'
+			title: 'Others back or fade',
+			body: 'Share the market to X. Anyone can back the call (it comes true) or fade it (it doesn’t). The odds are each side’s share of the pool, so they move with every bet.'
 		},
 		{
 			id: 'settle',
 			title: 'Settle and claim',
-			body: 'Once the market closes, anyone can press Settle. Winners then claim their payout from the market page or from My bets.'
+			body: 'Once the market closes, anyone can press Settle. Winners then claim their payout from the market page or from My bets. Every settled call counts toward the caller’s record on the scoreboard.'
 		}
 	];
 
 	const FAQ = [
 		{
-			q: 'Which coins can I make markets on?',
+			q: 'Which coins can I make calls on?',
 			a: 'SOL, BTC, ETH, JUP, BONK and WIF. Calls on other coins are listed with the reason we skipped them.'
 		},
 		{
@@ -36,7 +36,11 @@
 		},
 		{
 			q: 'What is demo mode?',
-			a: 'Demo mode closes the market 5 minutes after you create it instead of on the call’s date, so you can bet, settle and claim in one sitting.'
+			a: 'Demo mode closes the market 5 minutes after you open it instead of on the call’s date, so you can bet, settle and claim in one sitting.'
+		},
+		{
+			q: 'Why do I have to stake to open a market?',
+			a: 'So every call costs something. A caller who is sure should put money behind it, and a fader who thinks they’re wrong should too. It also means no market starts empty.'
 		},
 		{
 			q: 'Why did my transaction fail?',
@@ -45,7 +49,7 @@
 	];
 </script>
 
-<svelte:head><title>How it works · Conviction Markets</title></svelte:head>
+<svelte:head><title>How it works · PutUp</title></svelte:head>
 
 <PageHero kicker="The rules, in plain words">
 	{#snippet title()}How it<br />works{/snippet}
@@ -104,13 +108,13 @@
 	<figure class="example card">
 		<figcaption class="label">Worked example</figcaption>
 		<dl>
-			<div><dt>YES pool</dt><dd class="num">300 tUSDC</dd></div>
-			<div><dt>NO pool</dt><dd class="num">100 tUSDC</dd></div>
+			<div><dt>Back pool</dt><dd class="num">300 tUSDC</dd></div>
+			<div><dt>Fade pool</dt><dd class="num">100 tUSDC</dd></div>
 			<div><dt>Total</dt><dd class="num">400 tUSDC</dd></div>
-			<div><dt>Your bet</dt><dd class="num">30 on YES</dd></div>
+			<div><dt>Your bet</dt><dd class="num">30 on Back</dd></div>
 		</dl>
 		<p class="math num">30 × 400 ÷ 300 = <strong>40 tUSDC</strong></p>
-		<p class="hint">YES wins, so you get your 30 back plus 10 from the NO side.</p>
+		<p class="hint">The call comes true, so you get your 30 back plus 10 from the faders.</p>
 	</figure>
 </section>
 
@@ -141,7 +145,7 @@
 		{/each}
 	</div>
 	<div class="cta">
-		<a class="btn btn-ink" href="/#paste">Paste a call <Icon name="arrow-right" size={18} /></a>
+		<a class="btn btn-ink" href="/#start">Make a call <Icon name="arrow-right" size={18} /></a>
 		<a class="btn btn-outline" href="/markets">Browse markets</a>
 	</div>
 </section>

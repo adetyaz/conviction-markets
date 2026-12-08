@@ -1,7 +1,5 @@
 import { Connection, PublicKey } from '@solana/web3.js';
-import { PUBLIC_RPC_URL, PUBLIC_PROGRAM_ID, PUBLIC_USDC_MINT, PUBLIC_RESOLVER } from '$app/env/public';
-
-export const RPC_URL = PUBLIC_RPC_URL || 'https://api.devnet.solana.com';
+import { PUBLIC_PROGRAM_ID, PUBLIC_USDC_MINT, PUBLIC_RESOLVER } from '$app/env/public';
 
 const key = (v: string, name: string) => {
 	try {
@@ -24,7 +22,11 @@ export const missingConfig = [
 ].filter(Boolean) as string[];
 
 let _conn: Connection | null = null;
-export const connection = () => (_conn ??= new Connection(RPC_URL, 'confirmed'));
+/**
+ * Browser connection. Every call goes through this app's /api/rpc relay, so the RPC
+ * provider's API key never reaches the browser. Server code uses lib/server/rpc.ts instead.
+ */
+export const connection = () => (_conn ??= new Connection(`${location.origin}/api/rpc`, 'confirmed'));
 
 export const explorerTx = (sig: string) => `https://explorer.solana.com/tx/${sig}?cluster=devnet`;
 export const explorerAddress = (a: string) => `https://explorer.solana.com/address/${a}?cluster=devnet`;

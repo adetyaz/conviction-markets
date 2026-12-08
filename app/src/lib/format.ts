@@ -37,8 +37,8 @@ export function marketStatus(m: MarketAccount, nowSeconds: number): MarketStatus
 export const STATUS_LABEL: Record<MarketStatus, string> = {
 	open: 'Open',
 	closed: 'Awaiting settlement',
-	yes: 'Settled YES',
-	no: 'Settled NO',
+	yes: 'Call was right',
+	no: 'Call was wrong',
 	void: 'Refunded'
 };
 
@@ -61,3 +61,18 @@ export function callerHandle(url: string): string | null {
 }
 
 export const isHandle = (h: string) => /^[A-Za-z0-9_]{1,15}$/.test(h);
+
+/** Made-up handles of the devnet test users (Ada, Tunde). They are not real X accounts. */
+const TEST_HANDLES = new Set(['ada_cm', 'tunde_cm']);
+
+/**
+ * Markets made by tests: the automated test (scripts/e2e.ts) uses handles starting "e2e_", the browser test uses TEST_HANDLES.
+ * Their X links lead nowhere, so lists hide them; direct links still work.
+ */
+export const isTestMarket = (m: Pick<MarketAccount, 'sourceUrl'>) => {
+	const h = (callerHandle(m.sourceUrl) ?? '').toLowerCase();
+	return h.startsWith('e2e_') || TEST_HANDLES.has(h);
+};
+/** Add ?test to a list page's URL to show them (used by the browser test). */
+export const hideTestMarkets = <T extends Pick<MarketAccount, 'sourceUrl'>>(list: T[]) =>
+	typeof location !== 'undefined' && new URLSearchParams(location.search).has('test') ? list : list.filter((m) => !isTestMarket(m));

@@ -99,7 +99,7 @@
 	] as const;
 </script>
 
-<svelte:head><title>My bets · Conviction Markets</title></svelte:head>
+<svelte:head><title>My bets · PutUp</title></svelte:head>
 
 <PageHero kicker="Your positions">
 	{#snippet title()}My<br />bets{/snippet}
@@ -165,8 +165,8 @@
 									<a class="q" href="/markets/{id}">{marketQuestion(r.market)}</a>
 									<div class="bet-meta num">
 										<StatusChip status={st} secondsLeft={Number(r.market.expiryTs) - now} />
-										{#if r.position.yesAmount > 0n}<span class="chip chip-yes">YES {amount(fromUsdcUnits(r.position.yesAmount))}</span>{/if}
-										{#if r.position.noAmount > 0n}<span class="chip chip-no">NO {amount(fromUsdcUnits(r.position.noAmount))}</span>{/if}
+										{#if r.position.yesAmount > 0n}<span class="chip chip-yes">Back {amount(fromUsdcUnits(r.position.yesAmount))}</span>{/if}
+										{#if r.position.noAmount > 0n}<span class="chip chip-no">Fade {amount(fromUsdcUnits(r.position.noAmount))}</span>{/if}
 									</div>
 								</div>
 								<div class="bet-action">

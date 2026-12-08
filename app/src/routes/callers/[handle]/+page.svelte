@@ -36,7 +36,7 @@
 	});
 </script>
 
-<svelte:head><title>@{data.handle} · Conviction Markets</title></svelte:head>
+<svelte:head><title>@{data.handle} · PutUp</title></svelte:head>
 
 <PageHero size="lg">
 	{#snippet kicker()}
@@ -61,8 +61,8 @@
 	{:else if stats.calls === 0}
 		<div class="card empty">
 			<p class="display display-sm">No markets from @{data.handle} yet</p>
-			<p class="muted">Paste one of their posts with its x.com link, and it will count toward this profile.</p>
-			<a class="btn btn-ink" href="/#paste">Paste a call <Icon name="arrow-right" size={18} /></a>
+			<p class="muted">Fade one of their posts with its x.com link, or have them make a call with this handle, and it will count here.</p>
+			<a class="btn btn-ink" href="/#start">Make a call <Icon name="arrow-right" size={18} /></a>
 		</div>
 	{:else}
 		<div class="summary texture-dark on-dark">

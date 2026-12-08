@@ -5,13 +5,13 @@
 	const n = $derived(100 - y);
 </script>
 
-<!-- YES/NO are always written out; colour only reinforces them. -->
+<!-- Back (YES: the call comes true) and Fade (NO) are always written out; colour only reinforces them. -->
 <div class="odds {size}" class:onDark>
 	<div class="labels num" aria-hidden="true">
-		<span class="y">YES {y}%</span>
-		<span class="n">NO {n}%</span>
+		<span class="y">Back {y}%</span>
+		<span class="n">Fade {n}%</span>
 	</div>
-	<div class="bar" role="img" aria-label="YES {y}%, NO {n}%">
+	<div class="bar" role="img" aria-label="Back {y}%, Fade {n}%">
 		<span class="yes" style:flex-grow={Math.max(y, 2)}></span>
 		<span class="no" style:flex-grow={Math.max(n, 2)}></span>
 	</div>

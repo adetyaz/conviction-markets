@@ -1,9 +1,9 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { connection, PROGRAM_ID } from '../../lib/solana';
-	import { fetchMarkets } from '../../lib/program';
+	import { fetchAllPositions, fetchMarkets } from '../../lib/program';
 	import { friendlyError } from '../../lib/errors';
-	import { amount } from '../../lib/format';
+	import { hideTestMarkets, amount } from '../../lib/format';
 	import { callerStats, rankCallers, type CallerStats } from '../../lib/callers';
 	import PageHero from '../../lib/components/PageHero.svelte';
 	import Notice from '../../lib/components/Notice.svelte';
@@ -20,7 +20,8 @@
 			return;
 		}
 		try {
-			callers = rankCallers(callerStats(await fetchMarkets(connection(), PROGRAM_ID)));
+			const [markets, positions] = await Promise.all([fetchMarkets(connection(), PROGRAM_ID), fetchAllPositions(connection(), PROGRAM_ID)]);
+			callers = rankCallers(callerStats(hideTestMarkets(markets), positions));
 		} catch (e) {
 			errorMsg = friendlyError(e);
 		}
@@ -28,12 +29,12 @@
 	onMount(load);
 </script>
 
-<svelte:head><title>Callers · Conviction Markets</title></svelte:head>
+<svelte:head><title>Callers · PutUp</title></svelte:head>
 
 <PageHero kicker="Who's actually right">
 	{#snippet title()}Caller<br />scoreboard{/snippet}
 	<p class="lede intro">
-		Every market made from a post link counts toward that account. A call is a hit when its market settles YES.
+		Ranked by money won on their own calls, then by how often they’re right. Calls they made here count, and so do posts of theirs that someone faded.
 	</p>
 </PageHero>
 
@@ -52,8 +53,8 @@
 	{:else if callers.length === 0}
 		<div class="card empty">
 			<p class="display display-sm">No callers on the board yet</p>
-			<p class="muted">Callers appear once a market is created from a post with its x.com link. Paste a call and include the link.</p>
-			<a class="btn btn-ink" href="/#paste">Paste a call <Icon name="arrow-right" size={18} /></a>
+			<p class="muted">Callers appear once someone makes a call with their X handle, or fades a post with its x.com link.</p>
+			<a class="btn btn-ink" href="/#start">Make a call <Icon name="arrow-right" size={18} /></a>
 		</div>
 	{:else}
 		<ol class="list">
@@ -63,11 +64,12 @@
 						<span class="rank display num" aria-label="Rank {i + 1}">{String(i + 1).padStart(2, '0')}</span>
 						<span class="who">
 							<span class="handle">@{c.handle}</span>
-							<span class="hint num">{c.calls} {c.calls === 1 ? 'call' : 'calls'} · {c.open} open · {amount(c.pooled)} tUSDC bet</span>
+							<span class="hint num">{c.calls} {c.calls === 1 ? 'call' : 'calls'} · {c.open} open · {amount(c.pooled)} tUSDC bet{#if c.staked} · staked {amount(c.staked)}{/if}</span>
 						</span>
 						<span class="rate">
 							<span class="display num">{c.hitRate === null ? '—' : `${Math.round(c.hitRate * 100)}%`}</span>
 							<span class="hint num">{c.hitRate === null ? 'Nothing settled yet' : `${c.hits} of ${c.hits + c.misses} came true`}</span>
+							{#if c.staked}<span class="hint num money" class:up={c.net > 0} class:down={c.net < 0}>{c.net > 0 ? `won ${amount(c.net)} tUSDC` : c.net < 0 ? `lost ${amount(-c.net)} tUSDC` : 'even so far'}</span>{/if}
 						</span>
 						<span class="arrow-circle" aria-hidden="true"><Icon name="arrow-right" size={18} /></span>
 					</a>
@@ -78,6 +80,14 @@
 </section>
 
 <style>
+	.money.up {
+		color: var(--yes);
+		font-weight: 700;
+	}
+	.money.down {
+		color: var(--no);
+		font-weight: 700;
+	}
 	.intro {
 		color: var(--ink);
 	}
