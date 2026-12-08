@@ -132,7 +132,7 @@
 </script>
 
 <svelte:head>
-	<title>Conviction Markets · Bet on trading calls from X</title>
+	<title>PutUp · Put your money where your mouth is</title>
 </svelte:head>
 
 <!-- ================= Hero ================= -->

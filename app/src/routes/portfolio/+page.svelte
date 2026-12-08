@@ -99,7 +99,7 @@
 	] as const;
 </script>
 
-<svelte:head><title>My bets · Conviction Markets</title></svelte:head>
+<svelte:head><title>My bets · PutUp</title></svelte:head>
 
 <PageHero kicker="Your positions">
 	{#snippet title()}My<br />bets{/snippet}

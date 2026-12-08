@@ -86,7 +86,7 @@
 	}
 </script>
 
-<svelte:head><title>All markets · Conviction Markets</title></svelte:head>
+<svelte:head><title>All markets · PutUp</title></svelte:head>
 
 <PageHero kicker="Every call, on-chain">
 	{#snippet title()}All<br />markets{/snippet}

@@ -154,7 +154,7 @@
 </script>
 
 <svelte:head>
-	<title>{market ? `${market.assetSymbol} ${condition(market)}` : 'Market'} · Conviction Markets</title>
+	<title>{market ? `${market.assetSymbol} ${condition(market)}` : 'Market'} · PutUp</title>
 </svelte:head>
 
 {#if loadState === 'missing'}
