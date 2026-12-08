@@ -37,5 +37,10 @@
 		"buffer": "^6.0.3",
 		"satori": "^0.64.3",
 		"zod": "^3.25.76"
+	},
+	"overrides": {
+		"rpc-websockets": {
+			"uuid": "^11.1.0"
+		}
 	}
 }
